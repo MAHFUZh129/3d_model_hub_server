@@ -31,6 +31,12 @@ async function run() {
         })
 
 
+        app.get('/latest-models', async (req, res) => {
+            const result = await modelColl.find().sort({created_at:1}).limit(6).toArray()
+            res.send(result)
+        })
+
+
         app.get('/models/:id', async (req, res) => {
             const { id } = req.params
             const objectId = new ObjectId(id)
