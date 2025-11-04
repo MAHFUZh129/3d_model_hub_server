@@ -1,8 +1,8 @@
 const express = require('express')
 const cors = require('cors')
-const { MongoClient, ServerApiVersion } = require('mongodb');
+const { MongoClient, ServerApiVersion, ObjectId } = require('mongodb');
 const app = express()
-const port = 3000
+const port = 5000
 app.use(cors())
 app.use(express.json())
 
@@ -24,12 +24,54 @@ async function run() {
         const modelColl = db.collection('models')
 
         //    API
-        app.get('/models',async(req,res)=>{
-            const result =await modelColl.find().toArray()
+        // get{find,findone}
+        app.get('/models', async (req, res) => {
+            const result = await modelColl.find().toArray()
             res.send(result)
         })
 
 
+        app.get('/models/:id', async (req, res) => {
+            const { id } = req.params
+            const objectId = new ObjectId(id)
+            const result = await modelColl.findOne({ _id: objectId })
+            res.send(result)
+
+
+        })
+
+        // post{insert,inserone}
+        app.post('/models', async (req, res) => {
+            const data = req.body
+            console.log(data)
+            const result = await modelColl.insertOne(data)
+            res.send({
+                success: true, result
+            })
+        })
+
+        // Put{updateone,updatemany}
+        app.put('/models/:id', async (req, res) => {
+            const { id } = req.params
+            const data = req.body
+            const objectId = new ObjectId(id)
+            const filter = { _id: objectId }
+            const update = {
+                $set: data
+            }
+            const result = await modelColl.updateOne(filter, update)
+            res.send(result)
+
+        })
+
+        // delete{deleteone,deletemany}
+
+        app.delete('/models/:id', async (req, res) => {
+            const { id } = req.params
+            const objectId = new ObjectId(id)
+            const result = await modelColl.deleteOne({ _id: objectId })
+            res.send(result)
+        })
 
         await client.db("admin").command({ ping: 1 });
         console.log("Pinged your deployment. You successfully connected to MongoDB!");
@@ -42,7 +84,7 @@ run().catch(console.dir);
 
 
 app.get('/', (req, res) => {
-    res.send('Hello World!')
+    res.send('Hello !')
 })
 
 app.listen(port, () => {
